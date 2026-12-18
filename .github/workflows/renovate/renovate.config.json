@@ -1,6 +1,6 @@
 {
   "platform": "github",
-  "repositories": ["AreWeAntiCheatYet/AreWeAntiCheatYet", "Starz0r/rrr", "Starz0r/exceptional"],
+  "repositories": ["AreWeAntiCheatYet/AreWeAntiCheatYet", "IWannaCommunity/delfruit-backend", "Starz0r/rrr", "Starz0r/exceptional"],
   "gitAuthor": "renovate-red[bot] <366624574+renovate-red[bot]@users.noreply.github.com>",
   "dependencyDashboard": false,
   "onboarding": false,
