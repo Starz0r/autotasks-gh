@@ -1,6 +1,6 @@
 {
   "platform": "github",
-  "repositories": ["IWannaCommunity/delfruit-backend"],
+  "repositories": ["IWannaCommunity/delfruit-client", "IWannaCommunity/delfruit-backend"],
   "gitAuthor": "renovate-red[bot] <366624574+renovate-red[bot]@users.noreply.github.com>",
   "dependencyDashboard": false,
   "onboarding": false,
