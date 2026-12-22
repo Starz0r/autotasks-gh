@@ -2,9 +2,23 @@ name: Renovate for IWC
 on:
   push:
     branches: [master]
-  workflow_dispatch: {}
+  workflow_dispatch:
+      inputs:
+        repoCache:
+          description: 'Reset or disable the cache?'
+          type: choice
+          default: enabled
+          options:
+            - enabled
+            - disabled
+            - reset
   schedule:
     - cron: '0 1 * * *'
+
+env:
+  cache_dir: /tmp/renovate/cache/renovate/repository
+  # This can be manually changed to bust the cache if necessary.
+  cache_key: renovate-iwc-cache
 
 concurrency:
   group: renovate-iwc
@@ -18,6 +32,22 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
+
+      - name: Restore renovate cache
+        id: cache-restore
+        if: github.event.inputs.repoCache != 'disabled' && github.event.inputs.repoCache != 'reset'
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: ${{ env.cache_dir }}
+          key: ${{ env.cache_key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ${{ env.cache_key }}-
+
+      - name: Fix restored cache ownership
+        if: steps.cache-restore.outputs.cache-matched-key != ''
+        run: |
+          sudo chown -R 12021:0 /tmp/renovate/
+          ls -R $cache_dir
   
       - id: get-app-token
         uses: actions/create-github-app-token@v2.2.2
@@ -39,9 +69,18 @@ jobs:
             RENOVATE_GITHUB_APP_CLIENT_ID
             RENOVATE_GITHUB_APP_PRIVATE_KEY
             RENOVATE_GITHUB_APP_SLUG
+            RENOVATE_REPOSITORY_CACHE
         env:
             RENOVATE_GITHUB_APP_ID: ${{ secrets.RENOVATE_GITHUB_APP_ID }}
             RENOVATE_GITHUB_APP_CLIENT_ID: ${{ secrets.RENOVATE_GITHUB_APP_CLIENT_ID }}
             RENOVATE_GITHUB_APP_PRIVATE_KEY: ${{ secrets.RENOVATE_GITHUB_APP_PRIVATE_KEY }}
             RENOVATE_GITHUB_APP_SLUG: ${{ secrets.RENOVATE_GITHUB_APP_SLUG }}
+            RENOVATE_REPOSITORY_CACHE: ${{ github.event.inputs.repoCache || 'enabled' }}
             #RENOVATE_REPOSITORIES: '["Starz0r/rrr"]'
+
+      - name: Save renovate cache
+        if: github.event.inputs.repoCache != 'disabled' && steps.cache-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ${{ env.cache_dir }}
+          key: ${{ env.cache_key }}-${{ github.run_id }}-${{ github.run_attempt }}
